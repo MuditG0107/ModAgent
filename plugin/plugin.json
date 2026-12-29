@@ -1,0 +1,12 @@
+{
+  "name": "modagent",
+  "displayName": "ModAgent",
+  "version": "1.2.0",
+  "description": "Local-only multi-agent university module study and grading studio with PathGuard containment, SQLite FTS5 indexing, Master Decks, Practice Exams, Coding Lab Grader, and NotebookLM Packs.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open ModAgent to prep my mid-term study pack",
+    "Run a queued ModAgent job and render my slides and exam PDFs",
+    "Grade my Lab 3 code against the course rubric using ModAgent"
+  ]
+}

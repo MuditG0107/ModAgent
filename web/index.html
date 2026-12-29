@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModAgent — Study &amp; Grading Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: { 950: '#07090F', 900: '#0D111C', 850: '#121826', 800: '#182032', 700: '#253047' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html.dark body {
+      background-color: #07090F;
+      background-image:
+        radial-gradient(60% 45% at 12% 0%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(50% 40% at 92% 4%, rgba(34, 211, 238, 0.12), transparent 60%),
+        radial-gradient(45% 40% at 50% 100%, rgba(16, 185, 129, 0.08), transparent 65%);
+      background-attachment: fixed;
+    }
+    html:not(.dark) body {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(55% 40% at 10% 0%, rgba(99, 102, 241, 0.10), transparent 60%),
+        radial-gradient(45% 35% at 90% 2%, rgba(6, 182, 212, 0.09), transparent 60%);
+      background-attachment: fixed;
+    }
+    .glass-card {
+      backdrop-filter: blur(14px);
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-bar {
+      background: linear-gradient(90deg, rgba(99,102,241,0.12) 25%, rgba(56,189,248,0.45) 50%, rgba(99,102,241,0.12) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+    .md-view h1 { font-size: 1.2rem; font-weight: 800; margin: 0.7rem 0 0.4rem; letter-spacing: -0.02em; }
+    .md-view h2 { font-size: 0.98rem; font-weight: 700; margin: 1.05rem 0 0.35rem; color: #818cf8; }
+    .md-view h3 { font-size: 0.9rem; font-weight: 600; margin: 0.7rem 0 0.25rem; }
+    .md-view ul { list-style: disc; padding-left: 1.3rem; margin: 0.25rem 0 0.6rem; }
+    .md-view li { margin-bottom: 0.25rem; line-height: 1.5; }
+    .md-view p { margin: 0.35rem 0; line-height: 1.6; }
+    .md-view code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.84em; padding: 0.1rem 0.35rem; border-radius: 0.3rem; background: rgba(99,102,241,0.15); }
+    .md-view pre { padding: 0.85rem; border-radius: 0.65rem; overflow-x: auto; background: #0B1120; color: #E2E8F0; margin: 0.55rem 0; border: 1px solid rgba(148,163,184,0.15); }
+    .md-view pre code { background: transparent; padding: 0; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 dark:text-slate-100 antialiased transition-colors">
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <header class="glass-card rounded-2xl bg-white/85 dark:bg-ink-900/80 border border-slate-200/80 dark:border-ink-700/80 px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-cyan-500 p-[1px] shadow-lg shadow-indigo-500/25">
+          <div class="w-full h-full rounded-[11px] bg-ink-950/90 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M4 18V6L12 13L20 6V18" stroke="url(#mg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="18.5" r="1.8" fill="#38BDF8"/>
+              <defs>
+                <linearGradient id="mg" x1="4" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#818CF8"/>
+                  <stop offset="1" stop-color="#38BDF8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight">ModAgent</h1>
+            <span class="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border border-indigo-500/25">Studio</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Your local AI study pack &amp; lab grader · Read-only PathGuard</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-full p-0.5 border border-slate-200 dark:border-ink-700 bg-slate-100 dark:bg-ink-950/80">
+          <button @click="setEngine('antigravity')"
+                  :class="settings.engine === 'antigravity' ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 20l8-4 8 4L12 2z" stroke-linejoin="round"/></svg>
+            Antigravity
+          </button>
+          <button @click="setEngine('cli_agent')"
+                  :class="settings.engine === 'cli_agent' ? 'bg-violet-600 text-white shadow-sm shadow-violet-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Claude / Codex
+          </button>
+          <button @click="setEngine('gemini_api')"
+                  :class="settings.engine === 'gemini_api' ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round"/></svg>
+            Gemini API
+          </button>
+        </div>
+        <span :class="statusBadgeClass" class="text-[11px] font-mono font-medium px-2.5 py-1 rounded-full border">
+          {{ statusBadgeText }}
+        </span>
+        <button @click="openSettings" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 dark:border-ink-700 hover:bg-slate-100 dark:hover:bg-ink-800 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+        <button @click="toggleTheme" class="text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 dark:border-ink-700 hover:bg-slate-100 dark:hover:bg-ink-800 transition">
+          {{ isDark ? 'Light' : 'Dark' }}
+        </button>
+      </div>
+    </header>
+
+    <nav class="glass-card rounded-2xl bg-white/75 dark:bg-ink-900/65 border border-slate-200/70 dark:border-ink-700/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
+        <div class="flex items-center gap-2">
+          <span :class="modPath ? 'bg-emerald-500 text-white' : 'bg-indigo-600 text-white'" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center">01</span>
+          <span class="font-semibold" :class="modPath ? 'text-emerald-500 dark:text-emerald-400' : ''">Module &amp; Scope</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">&rarr;</span>
+        <div class="flex items-center gap-2">
+          <span :class="plan ? 'bg-emerald-500 text-white' : (modPath ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-ink-800 text-slate-500')" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center">02</span>
+          <span class="font-semibold" :class="plan ? 'text-emerald-500 dark:text-emerald-400' : (modPath ? '' : 'text-slate-400')">Bot Dock</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">&rarr;</span>
+        <div class="flex items-center gap-2">
+          <span :class="outputs.length ? 'bg-emerald-500 text-white' : (plan ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-ink-800 text-slate-500')" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center">03</span>
+          <span class="font-semibold" :class="outputs.length ? 'text-emerald-500 dark:text-emerald-400' : (plan ? '' : 'text-slate-400')">Pre-Flight &amp; Run</span>
+        </div>
+      </div>
+      <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+        {{ indexSummary ? `${indexSummary.total_files} indexed · ${indexSummary.skipped_cached_files} cached` : 'Local SQLite FTS5 ready' }}
+      </div>
+    </nav>
+
+    <div v-if="errorBanner" class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 dark:text-rose-300 text-sm flex items-center justify-between">
+      <span>{{ errorBanner }}</span>
+      <button @click="errorBanner = ''" class="text-xs font-semibold underline ml-3">Dismiss</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 space-y-5">
+        <section class="glass-card rounded-2xl bg-white/90 dark:bg-ink-900/80 border border-slate-200/80 dark:border-ink-700/80 p-5 space-y-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">01 · Module &amp; Run Setup</h2>
+            <span v-if="indexing" class="text-[11px] font-mono text-cyan-400">Scanning locally...</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <button @click="pickModuleFolder"
+                    class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              {{ modPath ? 'Switch Module Folder' : 'Pick Module Folder' }}
+            </button>
+            <div v-if="indexing" class="h-1.5 rounded-full shimmer-bar"></div>
+            <div v-if="modPath" class="text-xs font-mono text-slate-600 dark:text-slate-300 truncate bg-slate-100 dark:bg-ink-950/80 px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-700">
+              {{ modPath }}
+            </div>
+          </div>
+
+          <div v-if="indexSummary" class="flex flex-wrap gap-1.5">
+            <span v-if="indexSummary.weeks_detected.length" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
+              {{ indexSummary.weeks_detected.length }} Weeks
+            </span>
+            <span v-for="lang in indexSummary.languages_detected.slice(0,2)" :key="lang" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25">
+              {{ lang }}
+            </span>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/20">
+              {{ indexSummary.total_files }} Files · {{ indexSummary.skipped_cached_files }} cached
+            </span>
+            <span v-if="indexSummary.exam_samples.length" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/25">
+              {{ indexSummary.exam_samples.length }} Sample Exams
+            </span>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Output Run Folder</label>
+            <input v-model="runName" placeholder="Mid-Term Prac" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-ink-950/70 border border-slate-200 dark:border-ink-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Smart Scope Prompt</label>
+            <textarea v-model="prompt" rows="3" placeholder="e.g., Weeks 1-6 mid-term prep, hard exam, skip deck..." class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-ink-950/70 border border-slate-200 dark:border-ink-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"></textarea>
+            <div class="flex flex-wrap gap-1.5">
+              <button v-for="chip in promptChips" :key="chip" @click="prompt = chip"
+                      class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-ink-800 hover:bg-indigo-500/15 hover:text-indigo-500 dark:hover:text-indigo-300 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-700 transition">
+                {{ chip }}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-card rounded-2xl bg-white/90 dark:bg-ink-900/80 border border-slate-200/80 dark:border-ink-700/80 p-5 space-y-4 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">02 · Bot Dock</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button v-for="bot in coreBots" :key="bot.id" @click="toggleCoreBot(bot.id)"
+                    :class="enabledBots.includes(bot.id) ? 'border-indigo-500/80 bg-indigo-500/10 shadow-sm shadow-indigo-500/10' : 'border-slate-200 dark:border-ink-700 bg-slate-50/70 dark:bg-ink-950/50 opacity-75 hover:opacity-100'"
+                    class="text-left p-3.5 rounded-xl border transition group">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+                     :class="enabledBots.includes(bot.id) ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-ink-800 text-slate-500'">
+                  <span v-html="bot.icon"></span>
+                </div>
+                <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-ink-800 text-slate-600 dark:text-slate-300">
+                  {{ bot.badge }}
+                </span>
+              </div>
+              <div class="text-sm font-bold mt-2.5">{{ bot.label }}</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{{ bot.desc }}</p>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 border border-emerald-500/35 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Grade My Code</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Read-only syntax check + rubric review</div>
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button @click="pickCodeTarget('file')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">File</button>
+                <button @click="pickCodeTarget('folder')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/10 transition">Folder</button>
+              </div>
+            </div>
+            <div v-if="targetCodePaths.length" class="flex flex-wrap gap-1.5">
+              <span v-for="(p, i) in targetCodePaths" :key="p" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-ink-950/70 text-emerald-300 flex items-center gap-1.5 border border-emerald-500/20">
+                {{ shortName(p) }}
+                <button @click="targetCodePaths.splice(i, 1)" class="text-rose-400 hover:text-rose-300">&times;</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quick Bots</span>
+              <button @click="openQuickBotModal" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition">
+                + New Quick Bot
+              </button>
+            </div>
+            <div v-if="!quickBots.length" class="text-xs text-slate-500 dark:text-slate-400 italic py-1">Create custom bots like an Ethics Essay Grader or Formula Sheet Builder.</div>
+            <div v-for="qb in quickBots" :key="qb.bot_id" class="p-2.5 rounded-xl border border-slate-200 dark:border-ink-700 bg-slate-50 dark:bg-ink-950/60 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                  <input type="checkbox" :value="qb.bot_id" v-model="selectedQuickBots" class="rounded text-indigo-600" />
+                  <span>{{ qb.name }}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-200 dark:bg-ink-800 uppercase">{{ qb.output_format }}</span>
+                </label>
+                <button @click="deleteQuickBot(qb.bot_id)" class="text-[11px] font-medium text-rose-500 dark:text-rose-400 hover:underline">Delete</button>
+              </div>
+              <div v-if="qb.needs_user_file && selectedQuickBots.includes(qb.bot_id)" class="flex items-center gap-2">
+                <button @click="pickQuickBotFile(qb.bot_id)" class="text-[11px] font-medium px-2 py-1 rounded-lg border border-indigo-500/40 text-indigo-500 dark:text-indigo-300">Pick Input File</button>
+                <span class="text-[11px] font-mono text-slate-400 truncate">{{ quickBotUserFiles[qb.bot_id] ? shortName(quickBotUserFiles[qb.bot_id]) : 'None selected' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <button @click="generatePlan" :disabled="!modPath || planning || running"
+                  class="w-full py-3 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-ink-950 hover:opacity-90 disabled:opacity-40 text-sm font-bold transition shadow-md">
+            {{ planning ? 'Building Pre-Flight Plan...' : (settings.engine !== 'gemini_api' ? 'Preview Pre-Flight Plan · 0 Usage' : 'Preview Pre-Flight Plan') }}
+          </button>
+        </section>
+      </div>
+
+      <div class="lg:col-span-7 space-y-5">
+        <section class="glass-card rounded-2xl bg-white/90 dark:bg-ink-900/80 border border-slate-200/80 dark:border-ink-700/80 p-5 space-y-4 shadow-sm min-h-[540px]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">03 · Pre-Flight Approval &amp; Execution</h2>
+            <span v-if="plan" class="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border border-indigo-500/25">
+              Est. ~{{ plan.estimated_tokens.toLocaleString() }} tokens
+            </span>
+          </div>
+
+          <div v-if="!plan && !agentEvents.length && !activeJob" class="py-24 flex flex-col items-center justify-center text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-400">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div class="text-sm font-bold">Ready for Pre-Flight</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
+              Pick a module folder, toggle the study or grading bots you need, then click <b>Preview Pre-Flight Plan</b> to review exact files and token cost before anything runs.
+            </p>
+          </div>
+
+          <div v-if="plan" class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-ink-950/70 border border-slate-200 dark:border-ink-700 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs font-bold">{{ plan.scope_summary }}</span>
+                <div class="inline-flex rounded-lg p-0.5 bg-slate-200/80 dark:bg-ink-800 border border-slate-300/60 dark:border-ink-700">
+                  <button v-for="lvl in ['hard', 'medium', 'easy']" :key="lvl" @click="plan.exam_difficulty = lvl"
+                          :class="plan.exam_difficulty === lvl ? (lvl === 'hard' ? 'bg-rose-600 text-white' : lvl === 'medium' ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white') : 'text-slate-500 dark:text-slate-400'"
+                          class="text-[11px] font-semibold px-2.5 py-1 rounded-md capitalize transition">
+                    {{ lvl }}
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span v-for="b in plan.bots_to_run" :key="b" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">
+                  {{ botLabel(b) }}
+                </span>
+                <span v-for="q in plan.quick_bot_ids" :key="q" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30">
+                  Quick: {{ q }}
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-ink-950/70 border border-slate-200 dark:border-ink-700 max-h-52 overflow-y-auto custom-scroll space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Primary ({{ plan.primary_files.length }})</span>
+                  <div class="flex gap-2 text-[10px] font-semibold">
+                    <button @click="plan.primary_files = [...allIndexedPaths]" class="text-indigo-500 dark:text-indigo-400 hover:underline">All</button>
+                    <button @click="plan.primary_files = []" class="text-slate-400 hover:underline">Clear</button>
+                  </div>
+                </div>
+                <label v-for="f in allIndexedPaths" :key="f" class="flex items-center gap-2 text-[11px] font-mono cursor-pointer hover:text-indigo-400">
+                  <input type="checkbox" :value="f" v-model="plan.primary_files" class="rounded text-indigo-600" />
+                  <span class="truncate">{{ f }}</span>
+                </label>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-ink-950/70 border border-slate-200 dark:border-ink-700 max-h-52 overflow-y-auto custom-scroll space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">FTS5 Cross-Ref ({{ plan.cross_ref_files.length }})</div>
+                <div v-if="!plan.cross_ref_files.length" class="text-[11px] text-slate-500">No secondary files matched.</div>
+                <div v-for="cf in plan.cross_ref_files" :key="cf" class="text-[11px] font-mono text-cyan-600 dark:text-cyan-300 truncate">{{ cf }}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button @click="approveAndRun" :disabled="running"
+                      :class="settings.engine === 'antigravity' ? 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/20' : (settings.engine === 'cli_agent' ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 shadow-violet-500/20' : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20')"
+                      class="w-full py-3 px-4 rounded-xl disabled:opacity-40 text-white text-sm font-bold transition shadow-lg">
+                {{ primaryActionLabel }}
+              </button>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 px-1">
+                <span>
+                  {{ engineHintText }}
+                </span>
+                <button @click="setEngine(settings.engine === 'gemini_api' ? 'antigravity' : 'gemini_api')" class="font-semibold text-indigo-500 dark:text-indigo-400 hover:underline">
+                  Switch to {{ settings.engine === 'gemini_api' ? 'Antigravity' : 'Gemini API' }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="activeJob" class="p-4 rounded-xl border border-indigo-500/35 bg-indigo-500/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" :class="jobStatusDot(activeJob.status)"></span>
+                <span class="text-xs font-bold">{{ settings.engine === 'cli_agent' ? 'CLI Agent Job' : 'Antigravity Job' }}</span>
+                <span class="text-[11px] font-mono text-indigo-500 dark:text-indigo-300">{{ activeJob.job_id }}</span>
+              </div>
+              <span class="text-[10px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full border border-indigo-500/30 bg-white/60 dark:bg-ink-950/60">
+                {{ activeJob.status }}
+              </span>
+            </div>
+
+            <div v-if="settings.engine === 'cli_agent'" class="flex flex-wrap gap-1.5">
+              <button v-for="prov in cliProviders" :key="prov.id" @click="selectCliProvider(prov.id)"
+                      :class="settings.cli_provider === prov.id ? 'bg-violet-600 text-white border-violet-500' : 'bg-white/60 dark:bg-ink-950/60 border-slate-300 dark:border-ink-700 text-slate-600 dark:text-slate-300'"
+                      class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition">
+                <span v-if="settings.detected_cli_agents && settings.detected_cli_agents[prov.id]" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                {{ prov.label }}
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Agent Prompt</div>
+              <div class="p-3 rounded-xl bg-ink-950 text-slate-200 text-[11px] font-mono break-all border border-ink-700">
+                {{ activeJob.trigger_prompt }}
+              </div>
+            </div>
+
+            <div v-if="settings.engine === 'cli_agent' && settings.cli_provider !== 'generic' && activeCliCommand" class="space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Terminal Command ({{ cliProviderLabel(settings.cli_provider) }})</div>
+              <div class="p-3 rounded-xl bg-ink-950 text-cyan-200 text-[11px] font-mono break-all border border-ink-700">
+                {{ activeCliCommand }}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button @click="copyTriggerPrompt" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                {{ copiedTrigger ? 'Copied!' : 'Copy Agent Prompt' }}
+              </button>
+              <button v-if="settings.engine === 'cli_agent' && settings.cli_provider !== 'generic' && activeCliCommand" @click="copyCliCommand" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white transition">
+                {{ copiedCli ? 'Copied CLI!' : 'Copy CLI Command' }}
+              </button>
+              <button v-if="settings.engine === 'cli_agent' && canLaunchSelectedCli && activeJob.status === 'queued'" @click="launchCliAgent" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                Run via {{ cliProviderLabel(settings.cli_provider) }}
+              </button>
+              <button v-if="settings.engine === 'antigravity' && settings.antigravity_ls_available && activeJob.status === 'queued'" @click="launchInAntigravity" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                Launch in Antigravity
+              </button>
+              <button @click="refreshActiveJob" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 dark:border-ink-700 hover:bg-slate-200 dark:hover:bg-ink-800 transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <div v-if="activeJob.error" class="text-xs font-medium text-rose-500 dark:text-rose-300">
+              Error: {{ activeJob.error }}
+            </div>
+          </div>
+
+          <div v-if="agentEvents.length" class="space-y-2 pt-1">
+            <div v-for="ev in agentEvents" :key="ev.key" class="p-3 rounded-xl border border-slate-200 dark:border-ink-700 bg-slate-50 dark:bg-ink-950/70 flex items-start justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full" :class="statusColor(ev.status)"></span>
+                  <span class="text-xs font-bold">{{ botLabel(ev.bot) }}</span>
+                  <span v-if="ev.elapsed_ms" class="text-[11px] font-mono text-slate-400">{{ (ev.elapsed_ms / 1000).toFixed(1) }}s</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ ev.message }}</p>
+              </div>
+              <span class="text-[10px] font-mono uppercase tracking-wider font-bold" :class="ev.status === 'error' ? 'text-rose-400' : ev.status === 'done' ? 'text-emerald-400' : 'text-indigo-400'">
+                {{ ev.status }}
+              </span>
+            </div>
+          </div>
+
+          <div v-if="outputs.length" class="pt-3 space-y-3 border-t border-slate-200 dark:border-ink-700">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Generated Artifacts ({{ outputs.length }})</span>
+              <button @click="openOutputFolder" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Open Output Folder
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button v-for="out in outputs" :key="out" @click="previewOutput(out)"
+                      :class="artifactClass(out)"
+                      class="text-[11px] font-mono font-medium px-2.5 py-1.5 rounded-lg border transition flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase opacity-80">{{ artifactExt(out) }}</span>
+                <span>{{ out }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="auditSummary" class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-indigo-500 dark:text-indigo-300">NotebookLM Completeness Audit</span>
+            <span class="font-mono">Patched: <b>{{ auditSummary.missing_items.length }}</b> · References copied: <b>{{ auditSummary.copied_references.length }}</b></span>
+          </div>
+
+          <div v-if="activePreview" class="rounded-xl border border-slate-200 dark:border-ink-700 bg-slate-50 dark:bg-ink-950/90 overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-200 dark:border-ink-700 flex items-center justify-between bg-white/60 dark:bg-ink-900">
+              <span class="text-xs font-mono font-semibold text-indigo-500 dark:text-indigo-300">{{ activePreview.path }}</span>
+              <button @click="activePreview = null" class="text-xs font-semibold text-slate-400 hover:text-white">Close</button>
+            </div>
+            <div class="p-4 max-h-96 overflow-y-auto custom-scroll text-xs md-view" v-html="renderedPreview"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div v-if="showQuickModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-700 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold">Create Quick Bot</h3>
+          <button @click="showQuickModal = false" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        </div>
+        <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-ink-950 border border-slate-200 dark:border-ink-700">
+          <button @click="qbMode = 'prompt'" :class="qbMode === 'prompt' ? 'bg-indigo-600 text-white' : 'text-slate-500'" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition">From Prompt</button>
+          <button @click="qbMode = 'manual'" :class="qbMode === 'manual' ? 'bg-indigo-600 text-white' : 'text-slate-500'" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition">Manual Config</button>
+        </div>
+        <div v-if="qbMode === 'prompt'" class="space-y-3">
+          <textarea v-model="qbPromptInput" rows="3" placeholder="e.g., Ethics Essay Grader checking thesis, ethical frameworks, and APA citations" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700"></textarea>
+          <button @click="generateQuickBotDraft" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">Generate Config</button>
+        </div>
+        <div v-else class="space-y-2.5 text-sm">
+          <input v-model="qbForm.name" placeholder="Bot Name" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700" />
+          <input v-model="qbForm.description" placeholder="Short description" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700" />
+          <textarea v-model="qbForm.system_instructions" rows="3" placeholder="System instructions..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <select v-model="qbForm.output_format" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700">
+              <option value="md">Markdown (.md)</option>
+              <option value="pdf">PDF (.pdf)</option>
+              <option value="pptx">Slides (.pptx)</option>
+            </select>
+            <input v-model="qbForm.output_filename" placeholder="output.md" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700" />
+          </div>
+          <label class="flex items-center gap-2 text-xs">
+            <input type="checkbox" v-model="qbForm.needs_user_file" class="rounded text-indigo-600" />
+            Requires user input file (essay draft, PDF, or code)
+          </label>
+          <button @click="saveQuickBot" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">Save Quick Bot</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="showSettings" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-700 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold">ModAgent Settings</h3>
+          <button @click="showSettings = false" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="text-xs font-semibold text-slate-400">Execution Engine</label>
+            <select v-model="settingsForm.engine" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700">
+              <option value="antigravity">Antigravity Agent Mode (No API Key)</option>
+              <option value="cli_agent">Claude Code / Codex / Gemini CLI / Cursor</option>
+              <option value="gemini_api">Gemini API Mode (Direct SSE)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-400">Preferred CLI Agent</label>
+            <select v-model="settingsForm.cli_provider" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700">
+              <option value="claude">Claude Code (claude -p)</option>
+              <option value="codex">OpenAI Codex CLI (codex exec)</option>
+              <option value="gemini_cli">Gemini CLI (gemini -p)</option>
+              <option value="generic">Cursor / Any Editor Agent (prompt only)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-400">Gemini Model</label>
+            <input v-model="settingsForm.model" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-400">Gemini API Key (leave blank to keep existing)</label>
+            <input v-model="settingsForm.api_key" type="password" placeholder="AIza..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-950 border border-slate-200 dark:border-ink-700" />
+          </div>
+          <button @click="saveSettings" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createApp } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js';
+    import { marked } from 'https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js';
+
+    createApp({
+      data() {
+        return {
+          isDark: true,
+          modPath: '',
+          runName: 'Mid-Term Prac',
+          prompt: '',
+          promptChips: [
+            'Weeks 1-6 mid-term prep, hard exam',
+            'Just master deck from all weeks',
+            'Skip practice exam, build NotebookLM pack',
+          ],
+          coreBots: [
+            { id: 'master_deck', label: 'Master Deck', badge: 'PPTX', desc: 'Sleek summary slides, code & tables', icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>' },
+            { id: 'practice_exam', label: 'Practice Exam', badge: '2× PDF', desc: 'Hard exam + worked solutions scheme', icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>' },
+            { id: 'notebook_packager', label: 'NotebookLM Pack', badge: '3× PDF', desc: 'Dense study PDFs + coverage audit', icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+            { id: 'coding_grader', label: 'Coding Grader', badge: 'MD', desc: 'Syntax check & rubric code review', icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>' },
+          ],
+          enabledBots: ['master_deck', 'practice_exam', 'notebook_packager'],
+          targetCodePaths: [],
+          quickBots: [],
+          selectedQuickBots: [],
+          quickBotUserFiles: {},
+          indexSummary: null,
+          indexing: false,
+          planning: false,
+          running: false,
+          plan: null,
+          agentEvents: [],
+          activeJob: null,
+          jobPollTimer: null,
+          copiedTrigger: false,
+          copiedCli: false,
+          cliProviders: [
+            { id: 'claude', label: 'Claude Code' },
+            { id: 'codex', label: 'Codex CLI' },
+            { id: 'gemini_cli', label: 'Gemini CLI' },
+            { id: 'generic', label: 'Cursor / Other' },
+          ],
+          outputs: [],
+          markdownPreviews: {},
+          auditSummary: null,
+          activePreview: null,
+          errorBanner: '',
+          showQuickModal: false,
+          qbMode: 'prompt',
+          qbPromptInput: '',
+          qbForm: { name: '', description: '', scope: 'global', system_instructions: '', needs_user_file: false, output_format: 'md', output_filename: 'review.md' },
+          showSettings: false,
+          settings: { engine: 'antigravity', cli_provider: 'claude', model: 'gemini-3.5-flash-lite', api_key_configured: false, antigravity_ls_available: false, detected_cli_agents: {} },
+          settingsForm: { engine: 'antigravity', cli_provider: 'claude', model: 'gemini-3.5-flash-lite', api_key: '' },
+        };
+      },
+      computed: {
+        allIndexedPaths() {
+          return this.indexSummary ? this.indexSummary.files.map(f => f.rel_path) : [];
+        },
+        renderedPreview() {
+          if (!this.activePreview) return '';
+          return marked.parse(this.activePreview.content || '');
+        },
+        statusBadgeText() {
+          if (this.settings.engine === 'antigravity') return '0 API Key · Antigravity';
+          if (this.settings.engine === 'cli_agent') return `CLI · ${this.cliProviderLabel(this.settings.cli_provider)}`;
+          return this.settings.api_key_configured ? this.settings.model : 'API Key Missing';
+        },
+        statusBadgeClass() {
+          if (this.settings.engine === 'antigravity') return 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border-indigo-500/30';
+          if (this.settings.engine === 'cli_agent') return 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30';
+          return this.settings.api_key_configured ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        },
+        primaryActionLabel() {
+          if (this.running) return this.settings.engine !== 'gemini_api' ? 'Queueing Job...' : 'Running Agents...';
+          if (this.settings.engine === 'antigravity') return 'Approve Plan & Queue for Antigravity';
+          if (this.settings.engine === 'cli_agent') return `Approve Plan & Queue for ${this.cliProviderLabel(this.settings.cli_provider)}`;
+          return 'Approve Plan & Run via Gemini API';
+        },
+        engineHintText() {
+          if (this.settings.engine === 'antigravity') return 'Queues locally at 0 Antigravity usage until triggered.';
+          if (this.settings.engine === 'cli_agent') return 'Generates ready-to-run prompt & CLI command for Claude, Codex, Gemini CLI, or Cursor.';
+          return `Streams live via ${this.settings.model}.`;
+        },
+        activeCliCommand() {
+          if (!this.activeJob || !this.activeJob.cli_commands) return '';
+          return this.activeJob.cli_commands[this.settings.cli_provider] || '';
+        },
+        canLaunchSelectedCli() {
+          return Boolean(this.settings.detected_cli_agents && this.settings.detected_cli_agents[this.settings.cli_provider]);
+        },
+      },
+      mounted() {
+        this.loadSettings();
+        this.loadQuickBots();
+      },
+      beforeUnmount() {
+        this.stopJobPolling();
+      },
+      methods: {
+        toggleTheme() {
+          this.isDark = !this.isDark;
+          document.documentElement.classList.toggle('dark', this.isDark);
+        },
+        shortName(path) {
+          return (path || '').split(/[\\/]/).pop();
+        },
+        artifactExt(path) {
+          return (path || '').split('.').pop();
+        },
+        artifactClass(path) {
+          if (path.endsWith('.md')) return 'border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 cursor-pointer';
+          if (path.endsWith('.pptx')) return 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300';
+          return 'border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300';
+        },
+        botLabel(id) {
+          const map = { digest: 'Module Digest', master_deck: 'Master Deck', practice_exam: 'Practice Exam', coding_grader: 'Coding Grader', notebook_packager: 'NotebookLM Pack', orchestrator: 'Orchestrator' };
+          return map[id] || id;
+        },
+        statusColor(s) {
+          if (s === 'done') return 'bg-emerald-500';
+          if (s === 'error') return 'bg-rose-500';
+          return 'bg-indigo-500 animate-pulse';
+        },
+        jobStatusDot(s) {
+          if (s === 'completed') return 'bg-emerald-500';
+          if (s === 'failed') return 'bg-rose-500';
+          if (s === 'running') return 'bg-indigo-400 animate-pulse';
+          return 'bg-amber-400';
+        },
+        toggleCoreBot(id) {
+          const idx = this.enabledBots.indexOf(id);
+          if (idx === -1) this.enabledBots.push(id);
+          else this.enabledBots.splice(idx, 1);
+        },
+        cliProviderLabel(id) {
+          const found = this.cliProviders.find(p => p.id === id);
+          return found ? found.label : id;
+        },
+        openSettings() {
+          this.settingsForm.engine = this.settings.engine;
+          this.settingsForm.cli_provider = this.settings.cli_provider || 'claude';
+          this.settingsForm.model = this.settings.model;
+          this.settingsForm.api_key = '';
+          this.showSettings = true;
+        },
+        async loadSettings() {
+          const res = await fetch('/api/settings');
+          if (res.ok) {
+            this.settings = await res.json();
+            this.settingsForm.engine = this.settings.engine;
+            this.settingsForm.cli_provider = this.settings.cli_provider || 'claude';
+            this.settingsForm.model = this.settings.model;
+          }
+        },
+        async setEngine(engine) {
+          if (this.settings.engine === engine) return;
+          const res = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ engine }),
+          });
+          if (res.ok) {
+            this.settings = await res.json();
+            this.settingsForm.engine = this.settings.engine;
+          }
+        },
+        async selectCliProvider(provider) {
+          const res = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cli_provider: provider }),
+          });
+          if (res.ok) {
+            this.settings = await res.json();
+            this.settingsForm.cli_provider = this.settings.cli_provider;
+          }
+        },
+        async saveSettings() {
+          const payload = { engine: this.settingsForm.engine, cli_provider: this.settingsForm.cli_provider, model: this.settingsForm.model };
+          if (this.settingsForm.api_key.trim()) payload.api_key = this.settingsForm.api_key.trim();
+          const res = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (res.ok) {
+            this.settings = await res.json();
+            this.settingsForm.api_key = '';
+            this.showSettings = false;
+          }
+        },
+        async loadQuickBots() {
+          const qs = this.modPath ? `?mod_path=${encodeURIComponent(this.modPath)}` : '';
+          const res = await fetch(`/api/quick-bots${qs}`);
+          if (res.ok) {
+            const data = await res.json();
+            this.quickBots = data.bots || [];
+          }
+        },
+        async pickModuleFolder() {
+          this.errorBanner = '';
+          this.stopJobPolling();
+          const res = await fetch('/api/pick-folder', { method: 'POST' });
+          const data = await res.json();
+          if (!data.path) return;
+          this.modPath = data.path;
+          this.plan = null;
+          this.activeJob = null;
+          this.agentEvents = [];
+          this.outputs = [];
+          this.markdownPreviews = {};
+          this.auditSummary = null;
+          this.activePreview = null;
+          await this.runIndex();
+          await this.loadQuickBots();
+        },
+        async runIndex() {
+          this.indexing = true;
+          try {
+            const res = await fetch('/api/index', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mod_path: this.modPath }) });
+            const data = await res.json();
+            if (!res.ok) this.errorBanner = data.detail || 'Indexing failed.';
+            else this.indexSummary = data;
+          } finally {
+            this.indexing = false;
+          }
+        },
+        async pickCodeTarget(mode) {
+          if (!this.modPath) { this.errorBanner = 'Select a module folder first.'; return; }
+          const res = await fetch('/api/pick-file', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initial_dir: this.modPath, mode, title: mode === 'folder' ? 'Select Code Folder' : 'Select Code File' }),
+          });
+          const data = await res.json();
+          if (data.path && !this.targetCodePaths.includes(data.path)) {
+            this.targetCodePaths.push(data.path);
+            if (!this.enabledBots.includes('coding_grader')) this.enabledBots.push('coding_grader');
+          }
+        },
+        async pickQuickBotFile(botId) {
+          const res = await fetch('/api/pick-file', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initial_dir: this.modPath, mode: 'file', title: 'Select Quick Bot Input File' }),
+          });
+          const data = await res.json();
+          if (data.path) this.quickBotUserFiles[botId] = data.path;
+        },
+        async generatePlan() {
+          this.errorBanner = '';
+          this.planning = true;
+          try {
+            const res = await fetch('/api/plan', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                mod_path: this.modPath,
+                prompt: this.prompt,
+                enabled_bots: this.enabledBots,
+                target_code_paths: this.targetCodePaths,
+                quick_bot_ids: this.selectedQuickBots,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) this.errorBanner = data.detail || 'Planning failed.';
+            else this.plan = data;
+          } finally {
+            this.planning = false;
+          }
+        },
+        async approveAndRun() {
+          if (!this.plan) return;
+          if (this.settings.engine !== 'gemini_api') {
+            await this.queueForAntigravity();
+            return;
+          }
+          await this.runViaGeminiApi();
+        },
+        async queueForAntigravity() {
+          this.errorBanner = '';
+          this.running = true;
+          this.stopJobPolling();
+          this.agentEvents = [];
+          this.outputs = [];
+          this.markdownPreviews = {};
+          this.auditSummary = null;
+          this.activePreview = null;
+          this.copiedTrigger = false;
+          try {
+            const res = await fetch('/api/jobs/queue', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                mod_path: this.modPath,
+                run_name: this.runName,
+                prompt: this.prompt,
+                plan: this.plan,
+                quick_bot_user_files: this.quickBotUserFiles,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              this.errorBanner = data.detail || 'Failed to queue job.';
+              return;
+            }
+            this.activeJob = data;
+            this.startJobPolling();
+          } finally {
+            this.running = false;
+          }
+        },
+        startJobPolling() {
+          this.stopJobPolling();
+          this.jobPollTimer = setInterval(() => {
+            this.refreshActiveJob();
+          }, 2000);
+        },
+        stopJobPolling() {
+          if (this.jobPollTimer) {
+            clearInterval(this.jobPollTimer);
+            this.jobPollTimer = null;
+          }
+        },
+        async refreshActiveJob() {
+          if (!this.activeJob) return;
+          const res = await fetch(`/api/jobs/${this.activeJob.job_id}`);
+          if (!res.ok) return;
+          const updated = await res.json();
+          this.activeJob = updated;
+          if (updated.status === 'completed') {
+            this.outputs = updated.outputs || [];
+            this.markdownPreviews = updated.markdown_previews || {};
+            this.auditSummary = updated.audit || null;
+            this.stopJobPolling();
+          } else if (updated.status === 'failed') {
+            this.errorBanner = updated.error || 'Antigravity job failed.';
+            this.stopJobPolling();
+          }
+        },
+        async copyTriggerPrompt() {
+          if (!this.activeJob) return;
+          await navigator.clipboard.writeText(this.activeJob.trigger_prompt);
+          this.copiedTrigger = true;
+          setTimeout(() => { this.copiedTrigger = false; }, 1800);
+        },
+        async copyCliCommand() {
+          if (!this.activeCliCommand) return;
+          await navigator.clipboard.writeText(this.activeCliCommand);
+          this.copiedCli = true;
+          setTimeout(() => { this.copiedCli = false; }, 1800);
+        },
+        async launchCliAgent() {
+          if (!this.activeJob) return;
+          const res = await fetch(`/api/jobs/${this.activeJob.job_id}/launch-cli`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ provider: this.settings.cli_provider }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            this.errorBanner = data.detail || 'CLI launch failed.';
+            return;
+          }
+          this.activeJob.status = 'running';
+          this.startJobPolling();
+        },
+        async launchInAntigravity() {
+          if (!this.activeJob) return;
+          const res = await fetch(`/api/jobs/${this.activeJob.job_id}/launch-antigravity`, { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok) this.errorBanner = data.detail || 'Launch failed.';
+        },
+        async runViaGeminiApi() {
+          this.errorBanner = '';
+          this.running = true;
+          this.stopJobPolling();
+          this.activeJob = null;
+          this.agentEvents = [];
+          this.outputs = [];
+          this.markdownPreviews = {};
+          this.auditSummary = null;
+          this.activePreview = null;
+          try {
+            const res = await fetch('/api/run', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                mod_path: this.modPath,
+                run_name: this.runName,
+                prompt: this.prompt,
+                plan: this.plan,
+                quick_bot_user_files: this.quickBotUserFiles,
+              }),
+            });
+            if (!res.ok) {
+              const err = await res.json();
+              this.errorBanner = err.detail || 'Run failed.';
+              return;
+            }
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const chunks = buffer.split('\n\n');
+              buffer = chunks.pop();
+              for (const chunk of chunks) {
+                const line = chunk.trim();
+                if (!line.startsWith('data:')) continue;
+                const evt = JSON.parse(line.slice(5).trim());
+                this.handleEvent(evt);
+              }
+            }
+          } finally {
+            this.running = false;
+          }
+        },
+        handleEvent(evt) {
+          const key = `${evt.stage}:${evt.bot}`;
+          const existing = this.agentEvents.find(e => e.key === key);
+          if (existing) Object.assign(existing, evt);
+          else this.agentEvents.push({ key, ...evt });
+          if (evt.outputs) {
+            for (const o of evt.outputs) {
+              if (!this.outputs.includes(o)) this.outputs.push(o);
+            }
+          }
+          if (evt.markdown_previews) Object.assign(this.markdownPreviews, evt.markdown_previews);
+          if (evt.audit) this.auditSummary = evt.audit;
+          if (evt.stage === 'error') this.errorBanner = evt.message;
+        },
+        async previewOutput(relPath) {
+          if (!relPath.endsWith('.md')) return;
+          if (this.markdownPreviews[relPath]) {
+            this.activePreview = { path: relPath, content: this.markdownPreviews[relPath] };
+            return;
+          }
+          const res = await fetch('/api/read-output', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mod_path: this.modPath, run_name: this.runName, rel_path: relPath }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            this.activePreview = { path: data.rel_path, content: data.content };
+          }
+        },
+        async openOutputFolder() {
+          await fetch('/api/open-output-folder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mod_path: this.modPath, run_name: this.runName }),
+          });
+        },
+        openQuickBotModal() {
+          this.qbMode = 'prompt';
+          this.qbPromptInput = '';
+          this.qbForm = { name: '', description: '', scope: this.modPath || 'global', system_instructions: '', needs_user_file: false, output_format: 'md', output_filename: 'review.md' };
+          this.showQuickModal = true;
+        },
+        async generateQuickBotDraft() {
+          if (!this.qbPromptInput.trim()) return;
+          const res = await fetch('/api/quick-bots/generate-from-prompt', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description: this.qbPromptInput, scope: this.modPath || 'global' }),
+          });
+          if (res.ok) {
+            const cfg = await res.json();
+            this.qbForm = { ...cfg };
+            this.qbMode = 'manual';
+          }
+        },
+        async saveQuickBot() {
+          const res = await fetch('/api/quick-bots', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.qbForm),
+          });
+          if (res.ok) {
+            this.showQuickModal = false;
+            await this.loadQuickBots();
+          }
+        },
+        async deleteQuickBot(botId) {
+          await fetch(`/api/quick-bots/${botId}`, { method: 'DELETE' });
+          this.selectedQuickBots = this.selectedQuickBots.filter(id => id !== botId);
+          await this.loadQuickBots();
+        },
+      },
+    }).mount('#app');
+  </script>
+</body>
+</html>

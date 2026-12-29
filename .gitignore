@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+app_data/modagent.db
+app_data/settings.json
+app_data/jobs/
+app_data/_smoke_test_mod/
+app_data/custom_bots/*.json
+plugin_ui/node_modules/
+.DS_Store
+Thumbs.db

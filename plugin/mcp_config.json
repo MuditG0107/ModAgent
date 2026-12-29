@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "modagent_server": {
+      "command": "python",
+      "args": ["${PLUGIN_ROOT}/../../src/mcp_server.py"]
+    }
+  }
+}
